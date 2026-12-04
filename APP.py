@@ -21,7 +21,7 @@ st.set_page_config(page_title="Integrated ID & Barcode Generator", layout="wide"
 
 
 # ==============================================================================
-# --- CACHED REMBG ONNX SESSION ---
+# --- CACHED REMBG ONNX SESSION & FONT LOADER ---
 # ==============================================================================
 def get_onnx_providers() -> list[str]:
     available = ort.get_available_providers()
@@ -37,6 +37,28 @@ def get_onnx_providers() -> list[str]:
 @st.cache_resource(show_spinner="Loading rembg ONNX model session...")
 def load_rembg_session(model_name: str = "u2net_human_seg"):
     return new_session(model_name=model_name, providers=get_onnx_providers())
+
+
+def load_arial_font(font_size: int):
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    candidates = [
+        os.path.join(base_dir, "arial.ttf"),
+        os.path.join(base_dir, "ARIAL.TTF"),
+        "arial.ttf",
+        "ARIAL.TTF",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, font_size)
+            except OSError:
+                continue
+    try:
+        return ImageFont.load_default(size=font_size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 # ==============================================================================
@@ -473,7 +495,7 @@ elif st.session_state.step == 2:
                                 )
                             except (KeyError, IndexError, TypeError):
                                 font_size = 100
-                            font = ImageFont.truetype("arial.ttf", font_size)
+                            font = load_arial_font(font_size)
 
                             if layer.name in {"DAI", "DAJ", "DAK"}:
                                 if layer.name == "DAI":
@@ -772,7 +794,7 @@ elif st.session_state.step == 3:
                                 font_size = 28
 
                             font_size = min(max(font_size, 24), 40)
-                            font = ImageFont.truetype("arial.ttf", font_size)
+                            font = load_arial_font(font_size)
 
                             if layer.name == "DBB_BACK_SHORT":
                                 val = str(back_badge_data[layer.name])
