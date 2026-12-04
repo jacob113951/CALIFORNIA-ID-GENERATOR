@@ -1,0 +1,8 @@
+streamlit
+pillow
+psd-tools
+rembg
+pymupdf
+python-barcode
+pdf417gen
+onnxruntime
