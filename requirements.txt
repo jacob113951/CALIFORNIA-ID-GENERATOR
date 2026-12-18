@@ -1,8 +1,7 @@
 streamlit
 pillow
 psd-tools
-rembg
-pymupdf
+rembg[cpu]
+onnxruntime
 python-barcode
 pdf417gen
-onnxruntime
